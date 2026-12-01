@@ -13,6 +13,7 @@ import { CandidateAiPanel } from "@/features/ai/candidate-ai-panel";
 import { getOrgContextOrThrow } from "@/server/services/org-context";
 import { canManageCandidates, canUseAi } from "@/server/services/rbac";
 import { getCandidateResumeSkillMatches } from "@/server/services/resume-service";
+import { resumeDownloadHref } from "@/server/services/resume-storage";
 
 export const dynamic = "force-dynamic";
 
@@ -609,7 +610,7 @@ export default async function CandidateDetailPage({ params }: { params: Promise<
               <div className="text-muted-foreground">File name</div>
               <div>
                 {candidate.resumeFileUrl && candidate.resumeFileName ? (
-                  <a className="text-primary underline-offset-4 hover:underline" href={candidate.resumeFileUrl}>
+                  <a className="text-primary underline-offset-4 hover:underline" href={resumeDownloadHref(candidate.id)}>
                     {candidate.resumeFileName}
                   </a>
                 ) : (

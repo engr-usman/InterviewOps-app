@@ -17,3 +17,6 @@ yarn-error.log*
 pnpm-debug.log*
 
 prisma/dev.db*
+
+# uploaded resumes (personal data) must never be committed
+/public/uploads/

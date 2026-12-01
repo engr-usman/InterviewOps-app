@@ -8,6 +8,7 @@ import { prisma } from "@/lib/prisma";
 import { getNumberSetting } from "@/server/services/app-settings";
 import { requireOrgPermission } from "@/server/services/access";
 import { parseAndStoreCandidateResume } from "@/server/services/resume-service";
+import { resumeStorageKey, resumeUploadTarget } from "@/server/services/resume-storage";
 
 export const runtime = "nodejs";
 
@@ -92,13 +93,12 @@ export async function POST(req: Request) {
   });
   if (!candidate) return NextResponse.json({ ok: false, error: "Candidate not found." }, { status: 404 });
 
-  const userDir = path.join(process.cwd(), "public", "uploads", "resumes", session.user.id);
-  await mkdir(userDir, { recursive: true });
-
   const base = safeFileBaseName(originalName);
   const fileName = `${candidateId}-${Date.now()}-${base}${ext}`;
-  const absolutePath = path.join(userDir, fileName);
-  const urlPath = `/uploads/resumes/${session.user.id}/${fileName}`;
+  // Stored outside public/ so the file is only reachable through the authenticated download route.
+  const { dir: userDir, absolutePath } = resumeUploadTarget(session.user.id, fileName);
+  await mkdir(userDir, { recursive: true, mode: 0o700 });
+  const urlPath = resumeStorageKey(session.user.id, fileName);
 
   const bytes = Buffer.from(await file.arrayBuffer());
   await writeFile(absolutePath, bytes);

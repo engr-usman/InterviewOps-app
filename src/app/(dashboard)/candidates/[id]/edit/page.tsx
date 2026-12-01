@@ -10,6 +10,7 @@ import { CandidateForm } from "@/features/candidates/candidate-form";
 import type { CandidateFormInputValues } from "@/features/candidates/candidate-schema";
 import { getOrgContextOrThrow } from "@/server/services/org-context";
 import { hasPermission } from "@/server/services/rbac";
+import { resumeDownloadHref } from "@/server/services/resume-storage";
 
 type Db = {
   candidate: {
@@ -79,7 +80,7 @@ export default async function EditCandidatePage({ params }: { params: Promise<{ 
           existingResume={
             candidate.resumeFileUrl && candidate.resumeFileName
               ? {
-                  resumeFileUrl: candidate.resumeFileUrl,
+                  resumeFileUrl: resumeDownloadHref(candidate.id),
                   resumeFileName: candidate.resumeFileName,
                   resumeUploadedAt: candidate.resumeUploadedAt ? candidate.resumeUploadedAt.toISOString() : null,
                 }

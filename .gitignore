@@ -20,3 +20,5 @@ prisma/dev.db*
 
 # uploaded resumes (personal data) must never be committed
 /public/uploads/
+# resume storage outside public/ (personal data)
+/storage/
